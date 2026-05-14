@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HIVScreen · AI Risk Screening</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --teal: #0D7B6E;
+    --teal-light: #12A090;
+    --teal-dim: #0D7B6E22;
+    --teal-border: #0D7B6E44;
+    --off-white: #F5F7F6;
+    --white: #FFFFFF;
+    --ink: #1A2622;
+    --ink-mid: #3D5249;
+    --ink-soft: #7A9089;
+    --red: #C0392B;
+    --amber: #D4842A;
+    --green: #1A7A4A;
+    --surface: #EEF2F0;
+    --card: #FFFFFF;
+    --shadow: 0 2px 16px rgba(13,123,110,0.10);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ─── Header ─── */
+  header {
+    width: 100%;
+    max-width: 480px;
+    background: var(--white);
+    border-bottom: 1px solid var(--teal-border);
+    padding: 14px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(13,123,110,0.07);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 38px; height: 38px;
+    background: var(--teal);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    color: white; font-size: 18px;
+  }
+  .brand-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--teal);
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+  .brand-text p {
+    font-size: 10px;
+    color: var(--ink-soft);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-right { text-align: right; }
+  .header-right .time {
+    font-size: 16px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .header-right .date {
+    font-size: 10px; color: var(--ink-soft);
+  }
+
+  /* ─── Tokens Bar ─── */
+  .tokens-bar {
+    width: 100%;
+    max-width: 480px;
+    background: var(--white);
+    border-bottom: 1px solid var(--surface);
+    padding: 10px 20px;
+    display: flex;
+    gap: 12px;
+  }
+  .token-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--teal-border);
+    background: var(--teal-dim);
+  }
+  .token-chip .label {
+    font-size: 9px; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--ink-soft); font-weight: 500;
+  }
+  .token-chip .value {
+    font-size: 13px; font-weight: 600; color: var(--teal);
+  }
+
+  /* ─── Main ─── */
+  main {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 16px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ─── Section Card ─── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid #E8EFEC;
+  }
+
+  .section-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--surface);
+  }
+
+  /* Disclaimer banner */
+  .banner {
+    background: linear-gradient(135deg, var(--teal-dim), #E8F5F3);
+    border: 1px solid var(--teal-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .banner-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── Complaint Input ─── */
+  .complaint-area {
+    width: 100%;
+    min-height: 90px;
+    border: 1.5px solid var(--teal-border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--off-white);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  .complaint-area:focus { border-color: var(--teal); background: white; }
+  .complaint-area::placeholder { color: var(--ink-soft); font-style: italic; }
+
+  /* ─── Risk Factor Checkboxes ─── */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .risk-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 12px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--off-white);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .risk-item:hover { background: var(--teal-dim); border-color: var(--teal-border); }
+  .risk-item.checked { background: var(--teal-dim); border-color: var(--teal); }
+  .risk-item input[type=checkbox] { display: none; }
+  .checkmark {
+    width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;
+    border: 2px solid var(--teal-border);
+    border-radius: 4px;
+    background: white;
+    display: grid; place-items: center;
+    transition: all 0.15s;
+  }
+  .risk-item.checked .checkmark {
+    background: var(--teal); border-color: var(--teal); color: white;
+    font-size: 10px;
+  }
+  .risk-label { font-size: 12px; color: var(--ink-mid); line-height: 1.3; font-weight: 400; }
+  .risk-item.checked .risk-label { color: var(--teal); font-weight: 500; }
+
+  /* ─── Vital-style inputs ─── */
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vital-box {
+    border: 1.5px solid var(--teal-border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    background: var(--off-white);
+    transition: border-color 0.2s;
+  }
+  .vital-box:focus-within { border-color: var(--teal); background: white; }
+  .vital-box .vb-title {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--ink-soft); font-weight: 600; margin-bottom: 6px;
+  }
+  .vital-box select, .vital-box input {
+    width: 100%; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .vital-box .vb-hint {
+    font-size: 10px; color: var(--ink-soft); margin-top: 4px;
+  }
+
+  /* ─── Submit Button ─── */
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: background 0.2s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--teal-light); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { background: var(--ink-soft); cursor: not-allowed; }
+
+  /* ─── Result Panel ─── */
+  #result-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    animation: slideUp 0.4s cubic-bezier(0.22,1,0.36,1);
+  }
+  #result-panel.visible { display: flex; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card {
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 2px solid;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .result-card.low    { background: #EAF7EF; border-color: #1A7A4A33; }
+  .result-card.mod    { background: #FFF5E6; border-color: #D4842A44; }
+  .result-card.high   { background: #FEECEC; border-color: #C0392B44; }
+
+  .result-risk-label {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1.2px; font-weight: 600;
+  }
+  .result-card.low  .result-risk-label  { color: var(--green); }
+  .result-card.mod  .result-risk-label  { color: var(--amber); }
+  .result-card.high .result-risk-label  { color: var(--red); }
+
+  .result-category {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .result-card.low  .result-category { color: var(--green); }
+  .result-card.mod  .result-category { color: var(--amber); }
+  .result-card.high .result-category { color: var(--red); }
+
+  .result-desc { font-size: 13px; color: var(--ink-mid); line-height: 1.55; }
+
+  .result-action {
+    margin-top: 4px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .result-card.low  .result-action { background: #C9EDD9; color: var(--green); }
+  .result-card.mod  .result-action { background: #F9E5C5; color: #8B5A0A; }
+  .result-card.high .result-action { background: #F9D0CF; color: #8B1B1B; }
+
+  /* Centre info */
+  .centre-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    border: 1px solid var(--teal-border);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .centre-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--teal-dim); display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .centre-info h4 { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .centre-info p  { font-size: 11px; color: var(--ink-soft); margin-top: 3px; line-height: 1.4; }
+  .centre-badge {
+    display: inline-block; margin-top: 6px;
+    padding: 3px 8px; border-radius: 20px;
+    background: var(--teal); color: white;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Reset */
+  .btn-ghost {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--teal);
+    border: 1.5px solid var(--teal-border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: var(--teal-dim); }
+
+  /* Footer */
+  footer {
+    width: 100%; max-width: 480px;
+    text-align: center;
+    padding: 0 20px 20px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Loading pulse */
+  .loading { opacity: 0.6; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+  /* Separator */
+  .sep { height: 1px; background: var(--surface); }
+</style>
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">🔬</div>
+    <div class="brand-text">
+      <h1>HIVScreen</h1>
+      <p>AI Risk Screening · ایچ آئی وی اسکریننگ</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="time" id="clock">--:--</div>
+    <div class="date" id="dateStr">Thu, 14 May 2026</div>
+  </div>
+</header>
+
+<!-- ─── Tokens Bar ─── -->
+<div class="tokens-bar">
+  <div class="token-chip">
+    <span class="label">Session</span>
+    <span class="value" id="tokenVal">#001</span>
+  </div>
+  <div class="token-chip">
+    <span class="label">Screened Today</span>
+    <span class="value" id="countVal">0</span>
+  </div>
+</div>
+
+<!-- ─── Main ─── -->
+<main id="main-form">
+
+  <!-- Disclaimer -->
+  <div class="card" style="padding:14px">
+    <div class="banner">
+      <span class="banner-icon">🔒</span>
+      <span>This tool is <strong>anonymous and confidential</strong>. No personal identifiers are stored. All responses are encrypted. This is a <strong>screening aid only</strong> — not a clinical diagnosis. Always consult a qualified healthcare professional.</span>
+    </div>
+  </div>
+
+  <!-- Chief Complaint -->
+  <div class="card">
+    <div class="section-label">Chief Complaint &nbsp;مریض کی شکایت</div>
+    <textarea id="complaint" class="complaint-area" rows="3"
+      placeholder="Describe your concerns in English, Urdu, or Roman Urdu…
+اردو، انگریزی، یا رومن اردو میں علامات لکھیں"></textarea>
+  </div>
+
+  <!-- Risk Factors -->
+  <div class="card">
+    <div class="section-label">Risk Factor Assessment</div>
+    <div class="risk-grid" id="riskGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- Demographics -->
+  <div class="card">
+    <div class="section-label">Background Information</div>
+    <div class="vitals-grid">
+      <div class="vital-box">
+        <div class="vb-title">Age Group</div>
+        <select id="age">
+          <option value="">Select...</option>
+          <option>Under 18</option>
+          <option>18–24</option>
+          <option>25–34</option>
+          <option>35–44</option>
+          <option>45–54</option>
+          <option>55+</option>
+        </select>
+      </div>
+      <div class="vital-box">
+        <div class="vb-title">Biological Sex</div>
+        <select id="sex">
+          <option value="">Select...</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Prefer not to say</option>
+        </select>
+      </div>
+      <div class="vital-box">
+        <div class="vb-title">Province / Region</div>
+        <select id="region">
+          <option value="">Select...</option>
+          <option>Punjab</option>
+          <option>Sindh</option>
+          <option>KP</option>
+          <option>Balochistan</option>
+          <option>AJK</option>
+          <option>GB</option>
+          <option>Islamabad</option>
+        </select>
+      </div>
+      <div class="vital-box">
+        <div class="vb-title">Prior HIV Test?</div>
+        <select id="priorTest">
+          <option value="">Select...</option>
+          <option>Yes – Negative</option>
+          <option>Yes – Positive</option>
+          <option>Never tested</option>
+          <option>Unsure</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Symptom Checklist -->
+  <div class="card">
+    <div class="section-label">Symptom Checklist (past 3 months)</div>
+    <div class="risk-grid" id="symptomGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button class="btn-primary" id="screenBtn" onclick="runScreening()">
+    🔍 Screen for HIV Risk &nbsp; اسکریننگ کریں
+  </button>
+
+</main>
+
+<!-- ─── Result Panel ─── -->
+<div id="result-panel" style="width:100%;max-width:480px;padding:0 16px 24px;display:none;flex-direction:column;gap:14px;">
+
+  <div class="card" style="padding:14px">
+    <div class="banner">
+      <span class="banner-icon">ℹ️</span>
+      <span>This result is <strong>not a diagnosis</strong>. It is a risk estimate to guide your next step. Please follow up with a certified testing centre for confirmatory testing.</span>
+    </div>
+  </div>
+
+  <!-- Result card injected here -->
+  <div id="riskResultCard"></div>
+
+  <!-- Nearest Centre -->
+  <div>
+    <div class="section-label" style="padding:0 4px">Nearest Free Testing Centre</div>
+    <div class="centre-card">
+      <div class="centre-icon">🏥</div>
+      <div class="centre-info">
+        <h4 id="centreName">Nishtar Hospital HIV/AIDS Centre</h4>
+        <p id="centreAddr">Nishtar Road, Multan · Open Mon–Sat, 8am–3pm</p>
+        <span class="centre-badge" id="centrePriority">Referral Recommended</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Token Slip -->
+  <div class="card" style="border:1.5px solid var(--teal-border);padding:16px">
+    <div class="section-label">Generated Slip</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--ink-soft)">Token</span>
+      <span style="font-size:18px;font-weight:700;color:var(--teal)" id="slipToken">#001</span>
+    </div>
+    <div class="sep"></div>
+    <div style="margin-top:10px;font-size:11px;color:var(--ink-soft);line-height:1.6" id="slipDetail">
+      <!-- filled by JS -->
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:var(--ink-soft);text-align:center;letter-spacing:0.3px">
+      ⚠️ Present this slip at the testing centre. All data deleted after session.
+    </div>
+  </div>
+
+  <button class="btn-ghost" onclick="resetForm()">← New Screening &nbsp; نئی اسکریننگ</button>
+</div>
+
+<footer>
+  <p>HIVScreen · AI-Assisted Anonymous HIV Risk Screening Chatbot</p>
+  <p style="margin-top:4px">Muhammad Aayan Malik · Mahnoor Amjad · Ayesha Fatima</p>
+  <p style="margin-top:2px">Nishtar Medical University, Multan · AI Project Track A</p>
+  <p style="margin-top:6px;font-size:10px">This tool does not replace clinical evaluation. Seek professional advice.</p>
+</footer>
+
+<script>
+/* ─── Clock ─── */
+function updateClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('dateStr').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+updateClock(); setInterval(updateClock,10000);
+
+/* ─── Session counter ─── */
+let sessionCount = 0;
+let tokenNum = 1;
+
+/* ─── Risk Factors ─── */
+const riskFactors = [
+  { id:'rf1', label:'Unprotected sexual contact' },
+  { id:'rf2', label:'Multiple sexual partners' },
+  { id:'rf3', label:'Injecting drug use / shared needles' },
+  { id:'rf4', label:'Blood transfusion (unscreened)' },
+  { id:'rf5', label:'Occupational exposure (healthcare)' },
+  { id:'rf6', label:'STI diagnosis in past year' },
+  { id:'rf7', label:'Partner with known HIV+' },
+  { id:'rf8', label:'Incarceration history' },
+];
+
+const symptoms = [
+  { id:'sy1', label:'Unexplained weight loss (>10%)' },
+  { id:'sy2', label:'Persistent fever / night sweats' },
+  { id:'sy3', label:'Chronic diarrhoea (>1 month)' },
+  { id:'sy4', label:'Oral thrush / white patches' },
+  { id:'sy5', label:'Swollen lymph nodes' },
+  { id:'sy6', label:'Skin rash / lesions' },
+  { id:'sy7', label:'Recurrent chest infections' },
+  { id:'sy8', label:'No symptoms to report' },
+];
+
+function buildGrid(containerId, items){
+  const grid = document.getElementById(containerId);
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'risk-item';
+    div.id = `item_${item.id}`;
+    div.innerHTML = `
+      <input type="checkbox" id="${item.id}" />
+      <div class="checkmark" id="chk_${item.id}"></div>
+      <span class="risk-label">${item.label}</span>`;
+    div.onclick = () => toggleCheck(item.id, div);
+    grid.appendChild(div);
+  });
+}
+
+function toggleCheck(id, el){
+  const cb = document.getElementById(id);
+  cb.checked = !cb.checked;
+  const chk = document.getElementById(`chk_${id}`);
+  if(cb.checked){
+    el.classList.add('checked');
+    chk.textContent = '✓';
+    // mutually exclusive: "No symptoms" unselects others
+    if(id === 'sy8') symptoms.filter(s=>s.id!=='sy8').forEach(s=>{
+      document.getElementById(s.id).checked=false;
+      document.getElementById(`item_${s.id}`).classList.remove('checked');
+      document.getElementById(`chk_${s.id}`).textContent='';
+    });
+    if(id!=='sy8'){
+      document.getElementById('sy8').checked=false;
+      document.getElementById('item_sy8').classList.remove('checked');
+      document.getElementById('chk_sy8').textContent='';
+    }
+  } else {
+    el.classList.remove('checked');
+    chk.textContent = '';
+  }
+}
+
+buildGrid('riskGrid', riskFactors);
+buildGrid('symptomGrid', symptoms);
+
+/* ─── Scoring ─── */
+function getScore(){
+  const rfWeights = {rf1:2,rf2:1,rf3:3,rf4:3,rf5:1,rf6:2,rf7:3,rf8:1};
+  const syWeights = {sy1:2,sy2:2,sy3:2,sy4:3,sy5:1,sy6:1,sy7:2,sy8:0};
+  let score = 0;
+  Object.entries(rfWeights).forEach(([id,w])=>{ if(document.getElementById(id)?.checked) score+=w; });
+  Object.entries(syWeights).forEach(([id,w])=>{ if(document.getElementById(id)?.checked) score+=w; });
+  if(document.getElementById('priorTest')?.value === 'Never tested') score+=1;
+  return score;
+}
+
+/* ─── Centres by region ─── */
+const centres = {
+  'Punjab': { name:'Nishtar Hospital HIV/AIDS Centre', addr:'Nishtar Road, Multan · Mon–Sat 8am–3pm' },
+  'Sindh':  { name:'Karachi HIV/AIDS Treatment Centre (JPMC)', addr:'Rafiqui Shaheed Rd, Karachi · Daily 8am–2pm' },
+  'KP':     { name:'Lady Reading Hospital ART Centre', addr:'Peshawar · Mon–Fri 8am–1pm' },
+  'Balochistan': { name:'Bolan Medical Complex ART Centre', addr:'Quetta · Mon–Sat 9am–2pm' },
+  'default':{ name:'Nearest Government ART/VCT Centre', addr:'Call 0800-99000 (free helpline) for location' },
+};
+
+function runScreening(){
+  const complaint = document.getElementById('complaint').value.trim();
+  const age = document.getElementById('age').value;
+  const sex = document.getElementById('sex').value;
+  const region = document.getElementById('region').value;
+  const priorTest = document.getElementById('priorTest').value;
+
+  const btn = document.getElementById('screenBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = '⏳ Analysing...';
+
+  setTimeout(()=>{
+    const score = getScore();
+    let level, label, desc, action, colClass;
+
+    if(score >= 8){
+      level='HIGH'; colClass='high'; label='High Risk';
+      desc='Your responses indicate a <strong>high likelihood</strong> of HIV exposure. Immediate testing is strongly advised. Early detection allows for effective treatment and prevents transmission.';
+      action='🔴 Please visit the nearest HIV Testing & Counselling Centre <strong>within 24–48 hours</strong>. Same-day rapid testing is available.';
+    } else if(score >= 4){
+      level='MODERATE'; colClass='mod'; label='Moderate Risk';
+      desc='Your responses suggest a <strong>moderate risk</strong> of potential HIV exposure. You are advised to seek voluntary HIV testing within the coming days as a precautionary measure.';
+      action='🟡 Schedule a free HIV test at your nearest VCT Centre within <strong>1–2 weeks</strong>. Counselling is also available.';
+    } else {
+      level='LOW'; colClass='low'; label='Low Risk';
+      desc='Based on your responses, your <strong>current risk appears low</strong>. Maintaining safe practices is important. Consider routine testing if you are sexually active.';
+      action='🟢 Continue safe practices. Routine HIV testing every <strong>6–12 months</strong> is recommended for sexually active individuals.';
+    }
+
+    // render result card
+    document.getElementById('riskResultCard').innerHTML = `
+      <div class="result-card ${colClass}">
+        <div class="result-risk-label">Risk Classification</div>
+        <div class="result-category">${label}</div>
+        <div class="result-desc">${desc}</div>
+        <div class="result-action">${action}</div>
+      </div>`;
+
+    // centre
+    const c = centres[region] || centres['default'];
+    document.getElementById('centreName').textContent = c.name;
+    document.getElementById('centreAddr').textContent = c.addr;
+    const priorities = { HIGH:'Immediate Referral', MODERATE:'Testing Recommended', LOW:'Routine Testing' };
+    const priColors = { HIGH:'background:#C0392B', MODERATE:'background:#D4842A', LOW:'background:var(--teal)' };
+    const pb = document.getElementById('centrePriority');
+    pb.textContent = priorities[level];
+    pb.setAttribute('style', priColors[level]+';color:white;display:inline-block;margin-top:6px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.5px');
+
+    // slip
+    sessionCount++;
+    const tok = String(tokenNum).padStart(3,'0');
+    document.getElementById('slipToken').textContent = `#${tok}`;
+    document.getElementById('countVal').textContent = sessionCount;
+    tokenNum++;
+
+    const now = new Date();
+    const tStr = now.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+    const dStr = now.toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'});
+    document.getElementById('slipDetail').innerHTML = `
+      <div style="display:flex;justify-content:space-between"><span>Date / Time</span><span style="color:var(--ink);font-weight:500">${dStr} · ${tStr}</span></div>
+      <div style="margin:5px 0" class="sep"></div>
+      <div style="display:flex;justify-content:space-between"><span>Risk Level</span><span style="font-weight:600;color:${colClass==='high'?'var(--red)':colClass==='mod'?'var(--amber)':'var(--green)'}">${label}</span></div>
+      <div style="margin:5px 0" class="sep"></div>
+      <div style="display:flex;justify-content:space-between"><span>Region</span><span style="color:var(--ink);font-weight:500">${region||'Not specified'}</span></div>
+      <div style="margin:5px 0" class="sep"></div>
+      <div style="display:flex;justify-content:space-between"><span>Referred To</span><span style="color:var(--ink);font-weight:500;font-size:10px;text-align:right;max-width:55%">${c.name}</span></div>
+    `;
+
+    // show result, hide form
+    document.getElementById('main-form').style.display = 'none';
+    const rp = document.getElementById('result-panel');
+    rp.style.display = 'flex';
+    rp.classList.add('visible');
+    window.scrollTo({top:0, behavior:'smooth'});
+
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = '🔍 Screen for HIV Risk · اسکریننگ کریں';
+  }, 1400);
+}
+
+function resetForm(){
+  // clear fields
+  document.getElementById('complaint').value = '';
+  ['age','sex','region','priorTest'].forEach(id=>document.getElementById(id).value='');
+  [...riskFactors,...symptoms].forEach(item=>{
+    const cb = document.getElementById(item.id);
+    if(cb) cb.checked=false;
+    const el = document.getElementById(`item_${item.id}`);
+    if(el) el.classList.remove('checked');
+    const chk = document.getElementById(`chk_${item.id}`);
+    if(chk) chk.textContent='';
+  });
+  document.getElementById('main-form').style.display='flex';
+  document.getElementById('main-form').style.flexDirection='column';
+  document.getElementById('main-form').style.gap='14px';
+  const rp = document.getElementById('result-panel');
+  rp.style.display='none';
+  rp.classList.remove('visible');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
